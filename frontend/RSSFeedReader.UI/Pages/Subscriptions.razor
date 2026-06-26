@@ -1,0 +1,54 @@
+@page "/"
+@using RSSFeedReader.UI.Models
+@using RSSFeedReader.UI.Services
+@inject SubscriptionService SubscriptionService
+
+<h1>RSS Feed Subscriptions</h1>
+
+<div>
+    <input @bind="_newUrl" placeholder="Enter feed URL..." />
+    <button @onclick="AddSubscription" disabled="@string.IsNullOrWhiteSpace(_newUrl)">Add</button>
+</div>
+
+@if (_subscriptions is null)
+{
+    <p>Loading...</p>
+}
+else if (!_subscriptions.Any())
+{
+    <p>No subscriptions yet. Add a feed URL above.</p>
+}
+else
+{
+    <ul>
+        @foreach (var sub in _subscriptions)
+        {
+            <li>
+                @sub.Url
+                <!-- Remove button: post-MVP -->
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string _newUrl = string.Empty;
+    private IReadOnlyList<FeedSubscription>? _subscriptions;
+
+    protected override async Task OnInitializedAsync()
+        => await LoadSubscriptions();
+
+    private async Task LoadSubscriptions()
+    {
+        var result = await SubscriptionService.GetAllAsync();
+        _subscriptions = result?.Subscriptions ?? Array.Empty<FeedSubscription>();
+    }
+
+    private async Task AddSubscription()
+    {
+        if (string.IsNullOrWhiteSpace(_newUrl)) return;
+        var result = await SubscriptionService.AddAsync(_newUrl);
+        _subscriptions = result?.Subscriptions ?? _subscriptions;
+        _newUrl = string.Empty;
+    }
+}

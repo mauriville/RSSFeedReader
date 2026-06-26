@@ -1,0 +1,6 @@
+@RSSFeedReader.Api_HostAddress = http://localhost:5193
+
+GET {{RSSFeedReader.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
